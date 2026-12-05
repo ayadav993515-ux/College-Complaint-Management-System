@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CCMS | Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-primary">
+    <div class="container">
+        <span class="navbar-brand mb-0 h1">CCMS</span>
+
+        <form method="POST" action="{{ url_for('auth.logout') }}">
+            {{ logout_form.hidden_tag() }}
+            <button type="submit" class="btn btn-outline-light">
+                Logout
+            </button>
+        </form>
+    </div>
+</nav>
+
+<div class="container mt-5">
+
+    <div class="card shadow-sm p-4">
+        <h2>Welcome, {{ current_user.name }}!</h2>
+
+        <p class="text-muted">
+            Welcome to the College Complaint Management System.
+        </p>
+
+        <hr>
+
+        <p><strong>Email:</strong> {{ current_user.email }}</p>
+        <p><strong>Role:</strong> {{ current_user.role|capitalize }}</p>
+
+        <div class="alert alert-success mb-0">
+            You are successfully logged in to CCMS.
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

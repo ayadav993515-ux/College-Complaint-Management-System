@@ -1,25 +1,42 @@
-from flask import Flask
+
+from flask import Flask, render_template
+from flask_login import LoginManager, login_required
+
 from config import Config
 from extensions import db
 import models
+from routes.auth import auth, LogoutForm
+
 
 app = Flask(__name__)
 app.config.from_object(Config)
 
-# Initialize database with Flask
+# Initialize database
 db.init_app(app)
 
+# Initialize Flask-Login
+login_manager = LoginManager()
+login_manager.init_app(app)
+login_manager.login_view = "auth.login"
 
+# Register authentication routes
+app.register_blueprint(auth)
+
+
+# Load logged-in user
+@login_manager.user_loader
+def load_user(user_id):
+    return db.session.get(models.User, int(user_id))
+
+
+# Protected home route
 @app.route("/")
+@login_required
 def home():
-    return """
-    <h1>Welcome to CCMS</h1>
-    <h2>College Complaint Management System</h2>
-    <p>Your campus, your voice, our responsibility.</p>
-    <p>Database integration is in progress.</p>
-    """
+    return render_template("home.html", logout_form=LogoutForm())
 
 
+# Database connection test route
 @app.route("/db-test")
 def db_test():
     try:
@@ -30,8 +47,9 @@ def db_test():
 
         return "SUCCESS: Flask is connected to MySQL!"
 
-    except Exception as e:
-        return f"Database connection failed: {e}", 500
+    except Exception:
+        app.logger.exception("Database connection test failed")
+        return "Database connection failed.", 500
 
 
 if __name__ == "__main__":
