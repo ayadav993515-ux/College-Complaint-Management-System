@@ -6,6 +6,8 @@ from config import Config
 from extensions import db
 import models
 from routes.auth import auth, LogoutForm
+from routes.student import student
+
 
 
 app = Flask(__name__)
@@ -21,6 +23,9 @@ login_manager.login_view = "auth.login"
 
 # Register authentication routes
 app.register_blueprint(auth)
+
+#Register Student routes
+app.register_blueprint(student)
 
 
 # Load logged-in user
