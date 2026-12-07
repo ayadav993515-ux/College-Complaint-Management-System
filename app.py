@@ -7,6 +7,7 @@ from extensions import db
 import models
 from routes.auth import auth, LogoutForm
 from routes.student import student
+from routes.admin import admin
 
 
 
@@ -26,6 +27,9 @@ app.register_blueprint(auth)
 
 #Register Student routes
 app.register_blueprint(student)
+
+# Register Admin routes
+app.register_blueprint(admin)
 
 
 # Load logged-in user

@@ -8,7 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from flask_login import login_user, logout_user, current_user, login_required
 
 from extensions import db
-from models import User
+from models import User, user
 
 
 auth = Blueprint("auth", __name__)
@@ -108,7 +108,15 @@ def register():
 def login():
 
     if current_user.is_authenticated:
-        return redirect(url_for("home"))
+
+        if current_user.role == "admin":
+            return redirect(url_for("admin.dashboard"))
+
+        elif current_user.role == "student":
+            return redirect(url_for("student.dashboard"))
+
+        else:
+            return redirect(url_for("home"))
 
     form = LoginForm()
 
@@ -123,7 +131,15 @@ def login():
             login_user(user)
 
             flash("Login successful! Welcome to CCMS.", "success")
-            return redirect(url_for("home"))
+
+            if user.role == "admin":
+                return redirect(url_for("admin.dashboard"))
+
+            elif user.role == "student":
+                return redirect(url_for("student.dashboard"))
+
+            else:
+                return redirect(url_for("home"))
 
         flash("Invalid email or password.", "danger")
 
