@@ -1,3 +1,4 @@
+
 import os
 from dotenv import load_dotenv
 from sqlalchemy import URL
@@ -16,4 +17,11 @@ class Config:
         database=os.getenv("DB_NAME", "ccms_db")
     )
 
-    SQLALCHEMY_TRACK_MODIFICATIONS = False
+    # Complaint application upload settings
+    UPLOAD_FOLDER = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        "instance",
+        "uploads"
+    )
+
+    MAX_CONTENT_LENGTH = 10 * 1024 * 1024  # 10 MB

@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CCMS | Submit Complaint</title>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 
@@ -22,7 +23,9 @@
         <div class="card-body p-4">
 
             <h3 class="mb-2">Submit a Complaint</h3>
-            <p class="text-muted mb-4">Provide accurate details about your complaint.</p>
+            <p class="text-muted mb-4">
+                Complete the details and upload your formal application.
+            </p>
 
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% for category, message in messages %}
@@ -30,12 +33,13 @@
                 {% endfor %}
             {% endwith %}
 
-            <form method="POST">
+            <form method="POST" enctype="multipart/form-data">
                 {{ form.hidden_tag() }}
 
                 <div class="mb-3">
                     {{ form.title.label(class="form-label fw-semibold") }}
                     {{ form.title(class="form-control", placeholder="Enter complaint title") }}
+
                     {% for error in form.title.errors %}
                         <div class="text-danger small">{{ error }}</div>
                     {% endfor %}
@@ -44,29 +48,54 @@
                 <div class="mb-3">
                     {{ form.category.label(class="form-label fw-semibold") }}
                     {{ form.category(class="form-select") }}
+
                     {% for error in form.category.errors %}
                         <div class="text-danger small">{{ error }}</div>
                     {% endfor %}
                 </div>
 
-                <div class="mb-3">
+                <div class="mb-4">
                     {{ form.priority.label(class="form-label fw-semibold") }}
                     {{ form.priority(class="form-select") }}
+
                     {% for error in form.priority.errors %}
                         <div class="text-danger small">{{ error }}</div>
                     {% endfor %}
                 </div>
 
                 <div class="mb-4">
-                    {{ form.description.label(class="form-label fw-semibold") }}
-                    {{ form.description(class="form-control", rows="5", placeholder="Describe your complaint...") }}
-                    {% for error in form.description.errors %}
-                        <div class="text-danger small">{{ error }}</div>
-                    {% endfor %}
+                    {{ form.application_files.label(class="form-label fw-semibold") }}
+
+                    {{ form.application_files(
+                        class="form-control",
+                        multiple=True,
+                        accept=".pdf,.png,application/pdf,image/png",
+                        required=True
+                    ) }}
+
+                    <div class="form-text mt-2">
+                        Upload your formal complaint application.
+                    </div>
+
+                    <div class="alert alert-info mt-3 mb-0">
+                        <strong>Upload instructions:</strong>
+                        <ul class="mb-0 mt-2">
+                            <li>Upload one PDF containing all application pages, OR</li>
+                            <li>Upload multiple PNG images, one for each page.</li>
+                            <li>Do not mix PDF and PNG files.</li>
+                            <li>Maximum total request size: 10 MB.</li>
+                            <li>Student signature is optional.</li>
+                        </ul>
+                    </div>
                 </div>
 
                 {{ form.submit(class="btn btn-primary px-4") }}
-                <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline-secondary ms-2">Cancel</a>
+
+                <a href="{{ url_for('student.dashboard') }}"
+                   class="btn btn-outline-secondary ms-2">
+                    Cancel
+                </a>
+
             </form>
 
         </div>

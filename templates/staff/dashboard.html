@@ -1,0 +1,303 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CCMS | Staff Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+        <span class="navbar-brand fw-bold">CCMS Staff Portal</span>
+
+        <div class="d-flex align-items-center gap-3">
+            <span class="text-white">{{ current_user.name }}</span>
+
+            <form method="POST" action="{{ url_for('auth.logout') }}">
+                {{ logout_form.hidden_tag() }}
+
+                <button type="submit" class="btn btn-outline-light btn-sm">
+                    Logout
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-5">
+
+    <!-- Dashboard Heading -->
+    <div class="mb-4">
+        <h2>Staff Dashboard</h2>
+
+        <p class="text-muted">
+            View assigned complaints and update their progress.
+        </p>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show">
+                {{ message }}
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- Statistics -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Assigned Complaints</h6>
+                    <h2>{{ assigned_complaints|length }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">In Progress</h6>
+                    <h2>
+                        {{ assigned_complaints
+                           |selectattr('status', 'equalto', 'in_progress')
+                           |list|length }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Resolved</h6>
+                    <h2>
+                        {{ assigned_complaints
+                           |selectattr('status', 'equalto', 'resolved')
+                           |list|length }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Assigned Complaints -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">My Assigned Complaints</h5>
+        </div>
+
+        <div class="card-body">
+
+            {% if assigned_complaints %}
+
+                {% for complaint in assigned_complaints %}
+
+                    {% set form = status_forms[complaint.complaint_id] %}
+
+                    <div class="card mb-4 border">
+
+                        <div class="card-body">
+
+                            <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+
+                                <div>
+                                    <h5>
+                                        #{{ complaint.complaint_id }}
+                                        - {{ complaint.title }}
+                                    </h5>
+
+                                    <small class="text-muted">
+                                        Student ID: {{ complaint.student_id }}
+                                    </small>
+                                </div>
+
+                                <div>
+                                    {% if complaint.status == "resolved" %}
+                                        <span class="badge bg-success">Resolved</span>
+                                    {% elif complaint.status == "in_progress" %}
+                                        <span class="badge bg-info">In Progress</span>
+                                    {% elif complaint.status == "closed" %}
+                                        <span class="badge bg-dark">Closed</span>
+                                    {% else %}
+                                        <span class="badge bg-primary">
+                                            {{ complaint.status|replace('_', ' ')|capitalize }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+
+                            </div>
+
+                            <div class="row g-3 mb-3">
+
+                                <div class="col-md-4">
+                                    <strong>Category:</strong>
+                                    <p>{{ complaint.category }}</p>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <strong>Priority:</strong>
+                                    <p>{{ complaint.priority|capitalize }}</p>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <strong>Department:</strong>
+                                    <p>
+                                        {{ complaint.department.department_name
+                                           if complaint.department else "Not assigned" }}
+                                    </p>
+                                </div>
+
+                            </div>
+
+                            <div class="mb-3">
+
+                                <strong>Formal Application:</strong>
+
+                                <div class="mt-2">
+
+                                    {% if complaint.attachments %}
+
+                                        {% for attachment in complaint.attachments %}
+
+                                            <a href="{{ url_for(
+                                                'admin.download_attachment',
+                                                attachment_id=attachment.attachment_id
+                                            ) }}"
+                                               class="btn btn-sm btn-outline-primary me-2 mb-2">
+                                                Download {{ attachment.file_type|upper }}
+                                            </a>
+
+                                        {% endfor %}
+
+                                    {% else %}
+
+                                        <span class="text-muted">
+                                            No application attached.
+                                        </span>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                            {% if complaint.physical_copy_required %}
+
+                                <div class="alert alert-warning py-2">
+                                    <strong>Physical Copy Required:</strong>
+                                    Admin has requested a physical copy.
+                                </div>
+
+                            {% endif %}
+
+                            <hr>
+
+                            {% if complaint.status in ["closed", "withdrawn"] %}
+
+                                <div class="alert alert-secondary mb-0">
+                                    This complaint is no longer available for updates.
+                                </div>
+
+                            {% else %}
+
+                                <form method="POST"
+                                      action="{{ url_for(
+                                          'staff.update_complaint',
+                                          complaint_id=complaint.complaint_id
+                                      ) }}">
+
+                                    {{ form.hidden_tag() }}
+
+                                    <div class="row g-3">
+
+                                        <div class="col-md-4">
+
+                                            {{ form.status.label(
+                                                class="form-label fw-bold"
+                                            ) }}
+
+                                            {{ form.status(
+                                                class="form-select"
+                                            ) }}
+
+                                        </div>
+
+                                        <div class="col-md-8">
+
+                                            {{ form.remarks.label(
+                                                class="form-label fw-bold"
+                                            ) }}
+
+                                            {{ form.remarks(
+                                                class="form-control",
+                                                rows="2",
+                                                placeholder="Enter progress or resolution remarks..."
+                                            ) }}
+
+                                        </div>
+
+                                    </div>
+
+                                    <button type="submit"
+                                            class="btn btn-success mt-3">
+                                        Update Complaint
+                                    </button>
+
+                                </form>
+
+                            {% endif %}
+
+                            <small class="text-muted d-block mt-3">
+                                Submitted:
+                                {% if complaint.created_at %}
+                                    {{ complaint.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </small>
+
+                        </div>
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="text-center py-5">
+
+                    <h5>No Assigned Complaints</h5>
+
+                    <p class="text-muted mb-0">
+                        Complaints assigned by the administrator will appear here.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

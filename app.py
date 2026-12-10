@@ -5,31 +5,32 @@ from flask_login import LoginManager, login_required
 from config import Config
 from extensions import db
 import models
+
 from routes.auth import auth, LogoutForm
 from routes.student import student
 from routes.admin import admin
-
+from routes.staff import staff
 
 
 app = Flask(__name__)
 app.config.from_object(Config)
 
+
 # Initialize database
 db.init_app(app)
+
 
 # Initialize Flask-Login
 login_manager = LoginManager()
 login_manager.init_app(app)
 login_manager.login_view = "auth.login"
 
-# Register authentication routes
+
+# Register Blueprints
 app.register_blueprint(auth)
-
-#Register Student routes
 app.register_blueprint(student)
-
-# Register Admin routes
 app.register_blueprint(admin)
+app.register_blueprint(staff)
 
 
 # Load logged-in user
@@ -42,12 +43,16 @@ def load_user(user_id):
 @app.route("/")
 @login_required
 def home():
-    return render_template("home.html", logout_form=LogoutForm())
+    return render_template(
+        "home.html",
+        logout_form=LogoutForm()
+    )
 
 
 # Database connection test route
 @app.route("/db-test")
 def db_test():
+
     try:
         from sqlalchemy import text
 

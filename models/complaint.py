@@ -30,7 +30,7 @@ class Complaint(db.Model):
 
     title = db.Column(db.String(200), nullable=False)
 
-    description = db.Column(db.Text, nullable=False)
+    description = db.Column(db.Text, nullable=True)
 
     category = db.Column(db.String(100), nullable=False)
 
@@ -51,7 +51,16 @@ class Complaint(db.Model):
         default="submitted"
     )
 
-    resolution_remarks = db.Column(db.Text, nullable=True)
+    physical_copy_required = db.Column(
+        db.Boolean,
+        default=False,
+        nullable=False
+    )
+    attachments = db.relationship(
+        "ComplaintAttachment",
+        backref="complaint",
+        cascade="all, delete-orphan"
+    )
 
     created_at = db.Column(
         db.DateTime,
